@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somaticd — Voice &amp; Somatic DSP A/B Audition Lab</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-4xl mx-auto px-4 py-5 space-y-4 min-w-0">
+
+    <!-- Header + A/B Engine Toggle -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="mono text-xs uppercase tracking-widest px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">somaticd // v2 audio lab</span>
+          <span class="mono text-xs text-[var(--muted-foreground)]">A/B Voice &amp; Bold Somatic DSP Audition</span>
+        </div>
+        <h1 class="text-lg font-semibold tracking-tight">Retro <span class="italic">Lain</span> Formant vs. Cyber-Deadpan Neural</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Zero ASMR whisper. Sparse Navi-style phrasing. Bold per-state DSP you can actually hear—flip engines A ↔ B on any state to compare.
+        </p>
+      </div>
+
+      <!-- A/B Engine Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button id="eng-klatt" type="button" class="text-left rounded-xl border p-3 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="mono text-xs font-bold uppercase tracking-wider">Engine A · Retro Lain / Klatt</span>
+            <span class="mono text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">1998 Navi</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">espeak-ng Klatt formant synth (same lineage as Lain's MacinTalk) + bold somatic DSP</p>
+        </button>
+
+        <button id="eng-neural" type="button" class="text-left rounded-xl border p-3 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="mono text-xs font-bold uppercase tracking-wider">Engine B · Cyber-Deadpan Neural</span>
+            <span class="mono text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">Comb Ghost</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">Androgynous deadpan Kokoro blend (af_river + bm_daniel) + metallic comb + bold DSP</p>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Player Deck -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="sc-title" class="text-base font-semibold"></h2>
+            <span id="sc-badge" class="mono text-xs px-2 py-0.5 rounded font-medium"></span>
+          </div>
+          <div id="sc-telemetry" class="mono text-xs text-[var(--muted-foreground)] mt-1"></div>
+        </div>
+        <button id="play-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
+          ▶ Play
+        </button>
+      </div>
+
+      <blockquote id="sc-text" class="text-sm sm:text-base font-medium leading-relaxed border-l-2 border-[var(--primary)] pl-3 py-1"></blockquote>
+
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-2">
+        <canvas id="scope" class="w-full h-24 block cursor-pointer"></canvas>
+        <audio id="audio-el" controls playsinline preload="auto" class="w-full h-9"></audio>
+        <div class="mono text-xs text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+          <span id="audio-status" class="truncate">Ready</span>
+          <span id="time-readout" class="tabular shrink-0">0:00 / 0:00</span>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs">
+        <span class="mono uppercase text-[var(--muted-foreground)]">DSP Chain: </span>
+        <span id="sc-dsp" class="mono"></span>
+      </div>
+    </section>
+
+    <!-- 7 State Selector Grid -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Pick a Somatic State</h3>
+        <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>Positive</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>Stress</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>Liminal</span>
+        </div>
+      </div>
+      <div id="state-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const PAYLOAD = /*__AUDITION_PAYLOAD__*/{};
+    const scenes = PAYLOAD.scenes || [];
+    const audioMap = PAYLOAD.audio || {};
+    let activeIdx = 0;
+    let activeEngine = "lain_klatt"; // "lain_klatt" | "cyber_neural"
+
+    const blobCache = {};
+    let rafId = null;
+    const audioEl = document.getElementById("audio-el");
+    const playBtn = document.getElementById("play-btn");
+    const statusEl = document.getElementById("audio-status");
+    const timeEl = document.getElementById("time-readout");
+    const scopeCanvas = document.getElementById("scope");
+
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function catVar(cat) {
+      if (cat === "positive") return "--success";
+      if (cat === "stress") return "--error";
+      return "--warning";
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function clipKey(sceneId, eng) {
+      return `${sceneId}__${eng}`;
+    }
+
+    function getUrl(key) {
+      if (blobCache[key]) return blobCache[key];
+      const entry = audioMap[key];
+      if (!entry || !entry.b64) return "";
+      const bin = atob(entry.b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: entry.mime || "audio/mpeg" });
+      const url = URL.createObjectURL(blob);
+      blobCache[key] = url;
+      return url;
+    }
+
+    function drawWave() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = scopeCanvas.getBoundingClientRect();
+      if (scopeCanvas.width !== Math.floor(rect.width * dpr) || scopeCanvas.height !== Math.floor(rect.height * dpr)) {
+        scopeCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        scopeCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      }
+      const ctx = scopeCanvas.getContext("2d");
+      const W = scopeCanvas.width, H = scopeCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const sc = scenes[activeIdx];
+      const key = sc ? clipKey(sc.id, activeEngine) : "";
+      const entry = audioMap[key] || {};
+      const peaks = entry.peaks || Array.from({ length: 100 }, () => 0.25);
+      const dur = (isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : (entry.dur_s || 1);
+      const prog = Math.max(0, Math.min(1, (audioEl.currentTime || 0) / dur));
+
+      ctx.strokeStyle = cssVar("--border", "#334155");
+      ctx.lineWidth = dpr;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+      const col = sc ? cssVar(catVar(sc.category), "#38bdf8") : cssVar("--primary", "#38bdf8");
+      const dim = cssVar("--muted-foreground", "#64748b");
+      const step = W / peaks.length;
+      const bw = Math.max(1.5 * dpr, step * 0.62);
+      for (let i = 0; i < peaks.length; i++) {
+        const played = (i / peaks.length) <= prog;
+        const h = Math.max(4 * dpr, peaks[i] * H * 0.84);
+        ctx.fillStyle = played ? col : dim;
+        ctx.globalAlpha = played ? 0.95 : 0.32;
+        ctx.fillRect(i * step + (step - bw) / 2, (H - h) / 2, bw, h);
+      }
+      ctx.globalAlpha = 1.0;
+
+      if (prog > 0) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath(); ctx.moveTo(prog * W, 4 * dpr); ctx.lineTo(prog * W, H - 4 * dpr); ctx.stroke();
+      }
+      timeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(dur)}`;
+      if (!audioEl.paused) rafId = requestAnimationFrame(drawWave);
+    }
+
+    scopeCanvas.addEventListener("click", (e) => {
+      const r = scopeCanvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(r.width, 1)));
+      if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = frac * audioEl.duration;
+        drawWave();
+      }
+    });
+
+    function syncPlayUi() {
+      const engLabel = activeEngine === "lain_klatt" ? "Retro Lain / Klatt" : "Cyber-Deadpan Neural";
+      playBtn.textContent = audioEl.paused ? `▶ Play (${engLabel})` : "⏸ Pause";
+      statusEl.textContent = audioEl.paused ? `${engLabel} · ready` : `${engLabel} · playing...`;
+    }
+
+    audioEl.addEventListener("play", () => { syncPlayUi(); cancelAnimationFrame(rafId); drawWave(); });
+    audioEl.addEventListener("pause", () => { syncPlayUi(); cancelAnimationFrame(rafId); drawWave(); });
+    audioEl.addEventListener("ended", () => { syncPlayUi(); cancelAnimationFrame(rafId); drawWave(); });
+    audioEl.addEventListener("loadedmetadata", drawWave);
+    audioEl.addEventListener("timeupdate", drawWave);
+
+    playBtn.addEventListener("click", () => {
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    });
+
+    function renderEngines() {
+      const btnA = document.getElementById("eng-klatt");
+      const btnB = document.getElementById("eng-neural");
+      const on = "border-[var(--primary)] bg-[var(--secondary)]";
+      const off = "border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]";
+      btnA.className = `text-left rounded-xl border p-3 transition cursor-pointer ${activeEngine === "lain_klatt" ? on : off}`;
+      btnB.className = `text-left rounded-xl border p-3 transition cursor-pointer ${activeEngine === "cyber_neural" ? on : off}`;
+    }
+
+    document.getElementById("eng-klatt").addEventListener("click", () => { activeEngine = "lain_klatt"; renderAll(true); });
+    document.getElementById("eng-neural").addEventListener("click", () => { activeEngine = "cyber_neural"; renderAll(true); });
+
+    function renderGrid() {
+      const grid = document.getElementById("state-grid");
+      grid.innerHTML = scenes.map((sc, idx) => {
+        const sel = idx === activeIdx;
+        const col = `var(${catVar(sc.category)})`;
+        const cls = sel ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]";
+        const dur = (audioMap[clipKey(sc.id, activeEngine)] || {}).dur_s;
+        return `
+          <button data-idx="${idx}" type="button" class="text-left rounded-xl border p-2.5 transition cursor-pointer ${cls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="mono text-xs font-semibold uppercase" style="color:${col}">${sc.affect}</span>
+              <span class="mono text-xs text-[var(--muted-foreground)] tabular">${dur ? dur + "s" : ""}</span>
+            </div>
+            <div class="text-xs font-medium mt-1 truncate">${sc.title}</div>
+          </button>
+        `;
+      }).join("");
+      grid.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => { activeIdx = Number(b.dataset.idx); renderAll(true); });
+      });
+    }
+
+    function renderAll(autoplay = false) {
+      renderEngines();
+      renderGrid();
+      const sc = scenes[activeIdx];
+      if (!sc) return;
+      const col = `var(${catVar(sc.category)})`;
+      document.getElementById("sc-title").textContent = sc.title;
+      const badge = document.getElementById("sc-badge");
+      badge.textContent = `${sc.affect.toUpperCase()} · ${sc.category}`;
+      badge.style.color = col;
+      badge.style.background = "var(--background)";
+      badge.style.border = `1px solid ${col}`;
+      document.getElementById("sc-telemetry").textContent = sc.telemetry;
+      document.getElementById("sc-text").textContent = sc.text;
+      document.getElementById("sc-dsp").textContent = sc.dsp_note;
+
+      audioEl.pause();
+      audioEl.src = getUrl(clipKey(sc.id, activeEngine));
+      audioEl.load();
+      syncPlayUi();
+      drawWave();
+      if (autoplay) {
+        audioEl.play().catch(() => {});
+      }
+    }
+
+    renderAll(false);
+    window.addEventListener("resize", drawWave);
+    window.addEventListener("themechange", drawWave);
+  </script>
+</body>
+</html>

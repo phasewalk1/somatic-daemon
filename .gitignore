@@ -5,6 +5,8 @@ __pycache__/
 assets/kokoro/*.onnx
 assets/kokoro/*.bin
 outputs/audio/*.wav
+outputs/audition/*.wav
 outputs/somatic_console.html
+outputs/somatic_audition.html
 outputs/lora_adapter/tokenizer.json
 .pytest_cache/
