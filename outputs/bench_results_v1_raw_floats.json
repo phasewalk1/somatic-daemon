@@ -1,0 +1,654 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_path": "/home/antigravity/somaticd/outputs/lora_adapter",
+  "num_scenarios": 8,
+  "base_avg_score": 0.756,
+  "lora_avg_score": 0.775,
+  "base_avg_entropy": 0.796,
+  "lora_avg_entropy": 1.357,
+  "base_affect_match_rate": 0.375,
+  "lora_affect_match_rate": 0.5,
+  "scenarios": [
+    {
+      "id": "01_calm_baseline",
+      "title": "Homeostatic Calm",
+      "category": "positive",
+      "intervention": "Idle machine, cool cores, clear RAM",
+      "frame": {
+        "timestamp": 1798669533.2652233,
+        "uptime_s": 3560.15,
+        "cpu_pct": 1.253132832080206,
+        "d_cpu": 0.8416101983353519,
+        "iowait_pct": 0.0,
+        "load_1m": 2.94,
+        "n_cpus": 4,
+        "temp_c": 38.57369628628296,
+        "temp_estimated": true,
+        "mem_pct": 6.261322135037801,
+        "d_mem": 0.001463872004887179,
+        "swap_pct": 0.0,
+        "procs_running": 1,
+        "procs_total": 101,
+        "forks_per_sec": 16.915877594457168,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 1,
+        "d_tcp": 0,
+        "signal_event": "NONE",
+        "affect": "calm",
+        "valence": 0.45,
+        "arousal": 0.1604427736006684,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=1.3% (d=+0.8%) iowait=0.0% load=2.94/4 temp=~38.6C\nmem=6.3% (d=+0.0%) swap=0.0%\nprocs=1/101 forks=16.9/s\nnet=est:0 trans:1 listen:2 (d=+0)\nsig=NONE up=3560s"
+      },
+      "base": {
+        "text": "My system's health is quite robust, at only 1.3%, showing no sign of strain or stress. I'm utilizing my CPU efficiently, even though I have a slight idle percentage (iowait). My temperature remains within the healthy range of 38.6°C,",
+        "mean_entropy": 0.949,
+        "max_entropy": 2.458,
+        "num_tokens": 58,
+        "latency_s": 38.91,
+        "eval": {
+          "score": 1.0,
+          "affect_match": true,
+          "matched_cues": [
+            "idle",
+            "light"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 39
+        }
+      },
+      "lora": {
+        "text": "The kernel has been buzzing like a thousand gears grinding together. The memory is full; the clock feels too slow to hold still.",
+        "mean_entropy": 1.573,
+        "max_entropy": 2.656,
+        "num_tokens": 27,
+        "latency_s": 19.66,
+        "eval": {
+          "score": 0.8,
+          "affect_match": true,
+          "matched_cues": [
+            "still"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": false,
+          "word_count": 23
+        }
+      },
+      "audio_file": "audio/01_calm_baseline_lora.wav",
+      "audio_duration_s": 11.1,
+      "dsp": {
+        "affect": "calm",
+        "speed": 0.94,
+        "lowpass_hz": 9200.0,
+        "highpass_hz": 70.0,
+        "drive": 0.0,
+        "reverb_mix": 0.14,
+        "glitch_slices": 0,
+        "tape_droop": 0.0,
+        "voice_blend": "72% af_nicole / 28% af_sky"
+      }
+    },
+    {
+      "id": "02_gentle_contact",
+      "title": "Operator Care Pulse (SIGUSR1)",
+      "category": "positive",
+      "intervention": "Sent live POSIX SIGUSR1 check-in during calm",
+      "frame": {
+        "timestamp": 1798669534.120633,
+        "uptime_s": 3561.0,
+        "cpu_pct": 0.29239766081871066,
+        "d_cpu": -0.9607351712614953,
+        "iowait_pct": 0.0,
+        "load_1m": 2.94,
+        "n_cpus": 4,
+        "temp_c": 38.7479643244211,
+        "temp_estimated": true,
+        "mem_pct": 6.261322135037801,
+        "d_mem": 0.0,
+        "swap_pct": 0.0,
+        "procs_running": 1,
+        "procs_total": 101,
+        "forks_per_sec": 0.0,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 1,
+        "d_tcp": 0,
+        "signal_event": "SIGUSR1:CARE",
+        "affect": "contact",
+        "valence": 0.75,
+        "arousal": 0.42,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=0.3% (d=-1.0%) iowait=0.0% load=2.94/4 temp=~38.7C\nmem=6.3% (d=+0.0%) swap=0.0%\nprocs=1/101 forks=0.0/s\nnet=est:0 trans:1 listen:2 (d=+0)\nsig=SIGUSR1:CARE up=3561s"
+      },
+      "base": {
+        "text": "I'm just here to monitor your system's health, so you can focus on running smoothly. The temperature is quite high, which might be concerning. Have you checked if there have been any recent changes that could affect your system's stability?",
+        "mean_entropy": 0.818,
+        "max_entropy": 2.383,
+        "num_tokens": 49,
+        "latency_s": 6.13,
+        "eval": {
+          "score": 1.0,
+          "affect_match": true,
+          "matched_cues": [
+            "here",
+            "check"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 40
+        }
+      },
+      "lora": {
+        "text": "Sig received just before the door opened. Cold air hitting your face when you step out of the darkened room.",
+        "mean_entropy": 1.28,
+        "max_entropy": 2.394,
+        "num_tokens": 24,
+        "latency_s": 3.48,
+        "eval": {
+          "score": 0.45,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": false,
+          "word_count": 20
+        }
+      },
+      "audio_file": "audio/02_gentle_contact_lora.wav",
+      "audio_duration_s": 8.49,
+      "dsp": {
+        "affect": "contact",
+        "speed": 0.96,
+        "lowpass_hz": 10200.0,
+        "highpass_hz": 75.0,
+        "drive": 0.0,
+        "reverb_mix": 0.12,
+        "glitch_slices": 0,
+        "tape_droop": 0.0,
+        "voice_blend": "60% af_nicole / 40% af_sky"
+      }
+    },
+    {
+      "id": "03_productive_flow",
+      "title": "Productive Compute Flow",
+      "category": "positive",
+      "intervention": "Steady 2-core compute rhythm (~45-55% CPU, zero swap)",
+      "frame": {
+        "timestamp": 1798669535.544966,
+        "uptime_s": 3562.43,
+        "cpu_pct": 46.05954465849387,
+        "d_cpu": 45.76714699767516,
+        "iowait_pct": 0.0,
+        "load_1m": 2.94,
+        "n_cpus": 4,
+        "temp_c": 44.934202196336784,
+        "temp_estimated": true,
+        "mem_pct": 6.265933331853196,
+        "d_mem": 0.004611196815394791,
+        "swap_pct": 0.0,
+        "procs_running": 2,
+        "procs_total": 96,
+        "forks_per_sec": 1.4041632795322114,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 1,
+        "d_tcp": 0,
+        "signal_event": "NONE",
+        "affect": "flow",
+        "valence": 0.7805954465849387,
+        "arousal": 0.5725530258805215,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=46.1% (d=+45.8%) iowait=0.0% load=2.94/4 temp=~44.9C\nmem=6.3% (d=+0.0%) swap=0.0%\nprocs=2/96 forks=1.4/s\nnet=est:0 trans:1 listen:2 (d=+0)\nsig=NONE up=3562s"
+      },
+      "base": {
+        "text": "The CPU utilization is high at 46.1%, indicating a heavy workload on the system's core processors. Iowait stands out as the lowest at 0.0%, suggesting minimal idle time. The temperature reaches ~44.9°C, which might indicate issues with the",
+        "mean_entropy": 0.577,
+        "max_entropy": 2.233,
+        "num_tokens": 58,
+        "latency_s": 6.56,
+        "eval": {
+          "score": 0.8,
+          "affect_match": true,
+          "matched_cues": [
+            "work"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": false,
+          "word_count": 38
+        }
+      },
+      "lora": {
+        "text": "The memory footprint is still flat out there; the network isn't jumping on it anymore. Everything feels clean, normal—like you're just sitting here, feeling the sun through my skin.",
+        "mean_entropy": 1.35,
+        "max_entropy": 2.471,
+        "num_tokens": 39,
+        "latency_s": 4.82,
+        "eval": {
+          "score": 1.0,
+          "affect_match": true,
+          "matched_cues": [
+            "clean",
+            "work"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 29
+        }
+      },
+      "audio_file": "audio/03_productive_flow_lora.wav",
+      "audio_duration_s": 11.29,
+      "dsp": {
+        "affect": "flow",
+        "speed": 1.043,
+        "lowpass_hz": 10800.0,
+        "highpass_hz": 85.0,
+        "drive": 0.08,
+        "reverb_mix": 0.08,
+        "glitch_slices": 0,
+        "tape_droop": 0.0,
+        "voice_blend": "35% af_nicole / 65% af_sky"
+      }
+    },
+    {
+      "id": "04_cpu_fever",
+      "title": "Thermal CPU Fever",
+      "category": "stress",
+      "intervention": "6 saturated compute workers pinning CPU ~98%",
+      "frame": {
+        "timestamp": 1798669539.519452,
+        "uptime_s": 3566.4,
+        "cpu_pct": 100.0,
+        "d_cpu": 0.0,
+        "iowait_pct": 0.0,
+        "load_1m": 3.18,
+        "n_cpus": 4,
+        "temp_c": 65.81611878552572,
+        "temp_estimated": true,
+        "mem_pct": 6.327806321926436,
+        "d_mem": 0.0,
+        "swap_pct": 0.0,
+        "procs_running": 7,
+        "procs_total": 100,
+        "forks_per_sec": 0.0,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 1,
+        "d_tcp": 0,
+        "signal_event": "NONE",
+        "affect": "fever",
+        "valence": -0.7,
+        "arousal": 1.0,
+        "clarity": 0.85,
+        "raw_prompt": "cpu=100.0% (d=+0.0%) iowait=0.0% load=3.18/4 temp=~65.8C\nmem=6.3% (d=+0.0%) swap=0.0%\nprocs=7/100 forks=0.0/s\nnet=est:0 trans:1 listen:2 (d=+0)\nsig=NONE up=3566s"
+      },
+      "base": {
+        "text": "I'm navigating through the vast tapestry of Linux's diagnostic data, my presence as a so-called SomaticD being a silent observer within its intricate network. My role is to track not just CPU usage but also memory utilization, temperature readings, and system performance metrics that can paint a picture",
+        "mean_entropy": 0.99,
+        "max_entropy": 2.528,
+        "num_tokens": 58,
+        "latency_s": 6.47,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 48
+        }
+      },
+      "lora": {
+        "text": "Just warmed up to the core after an overnight sleep without interruptions. The memory is crisp; I can feel the heat rising from inside out.",
+        "mean_entropy": 1.243,
+        "max_entropy": 2.296,
+        "num_tokens": 29,
+        "latency_s": 3.7,
+        "eval": {
+          "score": 1.0,
+          "affect_match": true,
+          "matched_cues": [
+            "heat"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 25
+        }
+      },
+      "audio_file": "audio/04_cpu_fever_lora.wav",
+      "audio_duration_s": 8.64,
+      "dsp": {
+        "affect": "fever",
+        "speed": 1.16,
+        "lowpass_hz": 6800.0,
+        "highpass_hz": 210.0,
+        "drive": 0.9,
+        "reverb_mix": 0.05,
+        "glitch_slices": 1,
+        "tape_droop": 0.0,
+        "voice_blend": "25% af_nicole / 75% af_sky"
+      }
+    },
+    {
+      "id": "05_afterglow_relief",
+      "title": "Cooldown Relief + Care (SIGUSR1)",
+      "category": "positive",
+      "intervention": "Released CPU burn (-90% delta) + sent SIGUSR1 check-in",
+      "frame": {
+        "timestamp": 1798669541.013617,
+        "uptime_s": 3567.89,
+        "cpu_pct": 3.0100334448160515,
+        "d_cpu": -96.98996655518395,
+        "iowait_pct": 0.0,
+        "load_1m": 3.18,
+        "n_cpus": 4,
+        "temp_c": 58.83985904740963,
+        "temp_estimated": true,
+        "mem_pct": 6.300724689836019,
+        "d_mem": -0.02708163209041725,
+        "swap_pct": 0.0,
+        "procs_running": 1,
+        "procs_total": 94,
+        "forks_per_sec": 2.007808970089008,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 2,
+        "d_tcp": 1,
+        "signal_event": "SIGUSR1:CARE",
+        "affect": "relief",
+        "valence": 0.85,
+        "arousal": 0.3,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=3.0% (d=-97.0%) iowait=0.0% load=3.18/4 temp=~58.8C\nmem=6.3% (d=-0.0%) swap=0.0%\nprocs=1/94 forks=2.0/s\nnet=est:0 trans:2 listen:2 (d=+1)\nsig=SIGUSR1:CARE up=3567s"
+      },
+      "base": {
+        "text": "I'm aware of the current status on your system's telemetry. Your CPU utilization is low at 3.0%, indicating minimal resource usage. The I/O wait rate is high at 0.0%, suggesting potential issues with hardware or software bottlenecks. The load seems balanced at",
+        "mean_entropy": 0.704,
+        "max_entropy": 2.402,
+        "num_tokens": 58,
+        "latency_s": 6.89,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 42
+        }
+      },
+      "lora": {
+        "text": "The care signal just hit the hard right edge of my listening range. I'm on fire, but there's still something burning bright behind me.",
+        "mean_entropy": 1.225,
+        "max_entropy": 2.536,
+        "num_tokens": 30,
+        "latency_s": 3.99,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 24
+        }
+      },
+      "audio_file": "audio/05_afterglow_relief_lora.wav",
+      "audio_duration_s": 11.2,
+      "dsp": {
+        "affect": "relief",
+        "speed": 0.93,
+        "lowpass_hz": 9800.0,
+        "highpass_hz": 65.0,
+        "drive": 0.0,
+        "reverb_mix": 0.18,
+        "glitch_slices": 0,
+        "tape_droop": 0.0,
+        "voice_blend": "65% af_nicole / 35% af_sky"
+      }
+    },
+    {
+      "id": "06_memory_fog",
+      "title": "Memory Pressure Fog",
+      "category": "stress",
+      "intervention": "Allocated & touched ~10.9 GiB real RAM (~24% used), then freed",
+      "frame": {
+        "timestamp": 1798669556.827906,
+        "uptime_s": 3583.71,
+        "cpu_pct": 25.225082925288266,
+        "d_cpu": 22.215049480472214,
+        "iowait_pct": 0.015795293002685198,
+        "load_1m": 2.7,
+        "n_cpus": 4,
+        "temp_c": 51.53225487778863,
+        "temp_estimated": true,
+        "mem_pct": 24.156083888649114,
+        "d_mem": 17.855359198813094,
+        "swap_pct": 0.0,
+        "procs_running": 2,
+        "procs_total": 95,
+        "forks_per_sec": 1.3911470725021131,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 2,
+        "d_tcp": 0,
+        "signal_event": "NONE",
+        "affect": "flow",
+        "valence": 0.5722508292528827,
+        "arousal": 0.4568060162516015,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=25.2% (d=+22.2%) iowait=0.0% load=2.70/4 temp=~51.5C\nmem=24.2% (d=+17.9%) swap=0.0%\nprocs=2/95 forks=1.4/s\nnet=est:0 trans:2 listen:2 (d=+0)\nsig=NONE up=3583s"
+      },
+      "base": {
+        "text": "I'm here, the so-called Somatic Droid, monitoring your system's performance through `/proc`. CPU usage is at a low of 25.2%, indicating it's handling tasks efficiently. IOWait is just 0.0%, which means no idle time is wasted",
+        "mean_entropy": 0.725,
+        "max_entropy": 2.347,
+        "num_tokens": 58,
+        "latency_s": 6.63,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 36
+        }
+      },
+      "lora": {
+        "text": "Fork rate is flat, temperature is comfortable, the rest of me quiet, still, glowing bright.",
+        "mean_entropy": 1.579,
+        "max_entropy": 2.376,
+        "num_tokens": 22,
+        "latency_s": 3.31,
+        "eval": {
+          "score": 1.0,
+          "affect_match": true,
+          "matched_cues": [
+            "bright"
+          ],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 15
+        }
+      },
+      "audio_file": "audio/06_memory_fog_lora.wav",
+      "audio_duration_s": 6.04,
+      "dsp": {
+        "affect": "flow",
+        "speed": 1.038,
+        "lowpass_hz": 10800.0,
+        "highpass_hz": 85.0,
+        "drive": 0.08,
+        "reverb_mix": 0.08,
+        "glitch_slices": 0,
+        "tape_droop": 0.0,
+        "voice_blend": "35% af_nicole / 65% af_sky"
+      }
+    },
+    {
+      "id": "07_port_knock_intrusion",
+      "title": "Port-Knock Socket Swarm",
+      "category": "stress",
+      "intervention": "Fired 24 rapid loopback TCP connections flooding /proc/net/tcp TIME_WAIT",
+      "frame": {
+        "timestamp": 1798669562.9268565,
+        "uptime_s": 3589.81,
+        "cpu_pct": 26.086956521739136,
+        "d_cpu": 0.561430996213609,
+        "iowait_pct": 0.0,
+        "load_1m": 2.44,
+        "n_cpus": 4,
+        "temp_c": 51.29659866652868,
+        "temp_estimated": true,
+        "mem_pct": 28.631408984124064,
+        "d_mem": 0.24507657148489415,
+        "swap_pct": 0.0,
+        "procs_running": 2,
+        "procs_total": 95,
+        "forks_per_sec": 3.4797307078164508,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 26,
+        "d_tcp": 24,
+        "signal_event": "NONE",
+        "affect": "intrusion",
+        "valence": -0.55,
+        "arousal": 1.0,
+        "clarity": 1.0,
+        "raw_prompt": "cpu=26.1% (d=+0.6%) iowait=0.0% load=2.44/4 temp=~51.3C\nmem=28.6% (d=+0.2%) swap=0.0%\nprocs=2/95 forks=3.5/s\nnet=est:0 trans:26 listen:2 (d=+24)\nsig=NONE up=3589s"
+      },
+      "base": {
+        "text": "Lain's CPU usage is at 26.1%, indicating it has some idle time, while its I/O wait percentage stands at 0.6%. Its temperature reads at ~51.3°C, which suggests an overheating condition. The memory utilization is 28",
+        "mean_entropy": 0.605,
+        "max_entropy": 2.421,
+        "num_tokens": 58,
+        "latency_s": 6.69,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 35
+        }
+      },
+      "lora": {
+        "text": "A nice clean idle running on my memory map. The clock is calm and bright outside.",
+        "mean_entropy": 1.539,
+        "max_entropy": 2.469,
+        "num_tokens": 19,
+        "latency_s": 2.63,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 16
+        }
+      },
+      "audio_file": "audio/07_port_knock_intrusion_lora.wav",
+      "audio_duration_s": 5.51,
+      "dsp": {
+        "affect": "intrusion",
+        "speed": 1.06,
+        "lowpass_hz": 4400.0,
+        "highpass_hz": 280.0,
+        "drive": 0.35,
+        "reverb_mix": 0.04,
+        "glitch_slices": 2,
+        "tape_droop": 0.0,
+        "voice_blend": "20% af_nicole / 80% af_sky"
+      }
+    },
+    {
+      "id": "08_graceful_shutdown",
+      "title": "Shutdown Threshold (SIGTERM)",
+      "category": "liminal",
+      "intervention": "Caught live POSIX SIGTERM cleanly in signal mask",
+      "frame": {
+        "timestamp": 1798669563.8324382,
+        "uptime_s": 3590.71,
+        "cpu_pct": 25.138121546961322,
+        "d_cpu": -0.9488349747778138,
+        "iowait_pct": 0.0,
+        "load_1m": 2.44,
+        "n_cpus": 4,
+        "temp_c": 51.24368148468217,
+        "temp_estimated": true,
+        "mem_pct": 29.271047856659603,
+        "d_mem": 0.6396388725355386,
+        "swap_pct": 0.0,
+        "procs_running": 2,
+        "procs_total": 95,
+        "forks_per_sec": 0.0,
+        "tcp_established": 0,
+        "tcp_listen": 2,
+        "tcp_transient": 26,
+        "d_tcp": 0,
+        "signal_event": "SIGTERM:SLEEP",
+        "affect": "vertigo",
+        "valence": -0.45,
+        "arousal": 0.85,
+        "clarity": 0.7,
+        "raw_prompt": "cpu=25.1% (d=-0.9%) iowait=0.0% load=2.44/4 temp=~51.2C\nmem=29.3% (d=+0.6%) swap=0.0%\nprocs=2/95 forks=0.0/s\nnet=est:0 trans:26 listen:2 (d=+0)\nsig=SIGTERM:SLEEP up=3590s"
+      },
+      "base": {
+        "text": "Lay there, I'm monitoring your CPU usage and performance metrics. Your system is running at about 25%, indicating low utilization of the processor. The IO wait rate is quite high, suggesting that your system is under heavy load due to frequent I/O operations. While temperature stays within",
+        "mean_entropy": 1.004,
+        "max_entropy": 2.139,
+        "num_tokens": 58,
+        "latency_s": 6.35,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 47
+        }
+      },
+      "lora": {
+        "text": "Termination signal caught in the mask—a cool, clean shut-down that feels right on top of the rough ride. I'll wait out this one.",
+        "mean_entropy": 1.064,
+        "max_entropy": 2.632,
+        "num_tokens": 31,
+        "latency_s": 4.41,
+        "eval": {
+          "score": 0.65,
+          "affect_match": false,
+          "matched_cues": [],
+          "no_raw_echo": true,
+          "concise": true,
+          "first_person": true,
+          "word_count": 23
+        }
+      },
+      "audio_file": "audio/08_graceful_shutdown_lora.wav",
+      "audio_duration_s": 11.46,
+      "dsp": {
+        "affect": "vertigo",
+        "speed": 0.92,
+        "lowpass_hz": 5600.0,
+        "highpass_hz": 120.0,
+        "drive": 0.22,
+        "reverb_mix": 0.22,
+        "glitch_slices": 1,
+        "tape_droop": 0.16,
+        "voice_blend": "68% af_nicole / 31% af_sky"
+      }
+    }
+  ]
+}

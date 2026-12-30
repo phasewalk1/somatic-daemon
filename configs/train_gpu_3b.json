@@ -1,0 +1,12 @@
+{
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "data_dir": "data",
+  "out_dir": "outputs/lora_adapter_3b",
+  "epochs": 4,
+  "batch_size": 8,
+  "grad_accum": 2,
+  "lr": 0.0002,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "train_per_state": 60
+}

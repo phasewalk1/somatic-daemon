@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+assets/kokoro/*.onnx
+assets/kokoro/*.bin
+outputs/audio/*.wav
+outputs/somatic_console.html
+outputs/lora_adapter/tokenizer.json
+.pytest_cache/

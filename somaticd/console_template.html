@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somaticd — Ghost in /proc | Somatic Playback & Experiment Console</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="mono text-xs uppercase tracking-widest px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">somaticd // v0.1</span>
+            <span class="mono text-xs text-[var(--muted-foreground)]">Lain × Netrunner · Live Linux /proc + Kokoro ONNX DSP</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Ghost in <span class="mono">/proc</span> — Somatic Playback &amp; Experiment Console</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Every monologue below was generated from <strong>strictly raw Linux telemetry</strong> (zero affect labels in the prompt) during real OS perturbations &amp; <span class="mono">SIGUSR1</span> care pulses, then voiced through Kokoro ONNX with telemetry-modulated audio DSP.
+          </p>
+        </div>
+        <div id="hero-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full sm:w-auto shrink-0"></div>
+      </div>
+    </header>
+
+    <!-- Scenario Selector Strip -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">8 Live Linux Perturbations &amp; Operator Care Events</h2>
+        <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>Positive</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>Stress</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>Liminal</span>
+        </div>
+      </div>
+      <div id="scenario-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    </section>
+
+    <!-- Active Scenario Detail: Audio + Oscilloscope + Telemetry -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Voice Player + Oscilloscope + Base vs LoRA -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="sc-title" class="text-base font-semibold"></h3>
+                <span id="sc-badge" class="mono text-xs px-2 py-0.5 rounded font-medium"></span>
+              </div>
+              <p id="sc-intervention" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <button id="play-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
+              ▶ Play Daemon Voice
+            </button>
+          </div>
+
+          <!-- Live Waveform / Oscilloscope Canvas -->
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 space-y-2">
+            <canvas id="scope" class="w-full h-24 block"></canvas>
+            <audio id="audio-el" controls class="w-full h-8"></audio>
+          </div>
+
+          <!-- DSP Parameters -->
+          <div id="dsp-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        </div>
+
+        <!-- Side-by-Side Base vs LoRA Monologues -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Somatic-LoRA (Trained)</span>
+              <span id="lora-score" class="mono text-xs font-semibold tabular"></span>
+            </div>
+            <blockquote id="lora-text" class="text-sm leading-relaxed border-l-2 border-[var(--primary)] pl-3 py-0.5"></blockquote>
+            <div id="lora-meta" class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)] mono"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Untrained Base (0.5B)</span>
+              <span id="base-score" class="mono text-xs font-semibold tabular"></span>
+            </div>
+            <blockquote id="base-text" class="text-sm leading-relaxed text-[var(--muted-foreground)] border-l-2 border-[var(--border)] pl-3 py-0.5"></blockquote>
+            <div id="base-meta" class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)] mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Raw /proc Frame + Somatic Coordinates -->
+      <div class="lg:col-span-5 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Raw /proc Frame (Exact Model Input)</h3>
+            <span class="mono text-xs text-[var(--muted-foreground)]">no affect hint</span>
+          </div>
+          <pre id="raw-prompt" class="mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto leading-relaxed"></pre>
+
+          <div class="space-y-2.5 pt-1">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Physiological &amp; Affective Coordinates</h4>
+            <div id="meters" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empirical Evaluation Charts -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">CPU LoRA Convergence (Held-Out Eval Loss)</h3>
+          <span id="train-summary" class="mono text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <canvas id="loss-chart" class="w-full h-44 block"></canvas>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Base vs. Somatic-LoRA Alignment Across 8 States</h3>
+          <span id="bench-summary" class="mono text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <canvas id="bar-chart" class="w-full h-44 block"></canvas>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const PAYLOAD = /*__SOMATIC_PAYLOAD__*/{};
+    const bench = PAYLOAD.bench || { scenarios: [] };
+    const training = PAYLOAD.training || null;
+    const audioMap = PAYLOAD.audio || {};
+    const scenarios = bench.scenarios || [];
+    let activeIdx = 0;
+
+    // WebAudio live analyser for real oscilloscope
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let rafId = null;
+    const audioEl = document.getElementById("audio-el");
+    const scopeCanvas = document.getElementById("scope");
+
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function categoryColorVar(cat) {
+      if (cat === "positive") return "--success";
+      if (cat === "stress") return "--error";
+      return "--warning";
+    }
+
+    function ensureAudioGraph() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      sourceNode = audioCtx.createMediaElementSource(audioEl);
+      sourceNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+
+    function drawScope() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = scopeCanvas.getBoundingClientRect();
+      if (scopeCanvas.width !== Math.floor(rect.width * dpr) || scopeCanvas.height !== Math.floor(rect.height * dpr)) {
+        scopeCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        scopeCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      }
+      const ctx = scopeCanvas.getContext("2d");
+      const W = scopeCanvas.width, H = scopeCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle center reticle
+      ctx.strokeStyle = cssVar("--border", "#334155");
+      ctx.lineWidth = dpr;
+      ctx.beginPath();
+      ctx.moveTo(0, H / 2);
+      ctx.lineTo(W, H / 2);
+      ctx.stroke();
+
+      const sc = scenarios[activeIdx];
+      const strokeColor = sc ? cssVar(categoryColorVar(sc.category), "#38bdf8") : cssVar("--primary", "#38bdf8");
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+
+      if (analyser && !audioEl.paused) {
+        const buf = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(buf);
+        const slice = W / buf.length;
+        for (let i = 0; i < buf.length; i++) {
+          const y = ((buf[i] - 128) / 128) * (H * 0.42) + H / 2;
+          if (i === 0) ctx.moveTo(0, y);
+          else ctx.lineTo(i * slice, y);
+        }
+        ctx.stroke();
+        rafId = requestAnimationFrame(drawScope);
+      } else {
+        // Resting somatic pulse wave driven by arousal/clarity
+        const f = sc ? sc.frame : { arousal: 0.2, clarity: 0.9 };
+        const freq = 2.0 + (f.arousal || 0.2) * 8.0;
+        const amp = (0.08 + (f.arousal || 0.2) * 0.22) * H;
+        for (let x = 0; x < W; x += 2) {
+          const t = (x / W) * Math.PI * 2 * freq;
+          const env = Math.sin((x / W) * Math.PI);
+          const y = H / 2 + Math.sin(t) * amp * env;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    audioEl.addEventListener("play", () => {
+      ensureAudioGraph();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      cancelAnimationFrame(rafId);
+      drawScope();
+    });
+    audioEl.addEventListener("pause", () => { cancelAnimationFrame(rafId); drawScope(); });
+    audioEl.addEventListener("ended", () => { cancelAnimationFrame(rafId); drawScope(); });
+
+    document.getElementById("play-btn").addEventListener("click", () => {
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    });
+
+    function renderHeroKpis() {
+      const el = document.getElementById("hero-kpis");
+      const kpis = [
+        { label: "LoRA Score", value: `${Math.round((bench.lora_avg_score || 0) * 100)}%`, sub: `vs ${Math.round((bench.base_avg_score || 0) * 100)}% base` },
+        { label: "Affect Match", value: `${Math.round((bench.lora_affect_match_rate || 0) * 100)}%`, sub: `vs ${Math.round((bench.base_affect_match_rate || 0) * 100)}% base` },
+        { label: "Eval PPL", value: training ? `${training.final_eval_ppl}` : "—", sub: training ? `from ${training.initial_eval_ppl}` : "CPU LoRA" },
+        { label: "LoRA Entropy", value: `${(bench.lora_avg_entropy || 0).toFixed(2)}`, sub: `base ${(bench.base_avg_entropy || 0).toFixed(2)} nats` },
+      ];
+      el.innerHTML = kpis.map(k => `
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[96px]">
+          <div class="text-xs text-[var(--muted-foreground)]">${k.label}</div>
+          <div class="mono text-base font-bold tabular">${k.value}</div>
+          <div class="mono text-xs text-[var(--muted-foreground)]">${k.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderStrip() {
+      const strip = document.getElementById("scenario-strip");
+      strip.innerHTML = scenarios.map((sc, idx) => {
+        const isSel = idx === activeIdx;
+        const dotCol = `var(${categoryColorVar(sc.category)})`;
+        const borderCls = isSel ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]";
+        return `
+          <button data-idx="${idx}" class="text-left rounded-xl border p-2.5 transition cursor-pointer ${borderCls}">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="mono text-xs font-semibold uppercase" style="color:${dotCol}">${sc.frame.affect}</span>
+              <span class="mono text-xs text-[var(--muted-foreground)] tabular">${sc.audio_duration_s ? sc.audio_duration_s + "s" : ""}</span>
+            </div>
+            <div class="text-xs font-medium mt-1 truncate">${sc.title}</div>
+            <div class="mono text-xs text-[var(--muted-foreground)] mt-0.5 tabular">cpu ${sc.frame.cpu_pct.toFixed(0)}% · mem ${sc.frame.mem_pct.toFixed(0)}%</div>
+          </button>
+        `;
+      }).join("");
+      strip.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeIdx = Number(btn.dataset.idx);
+          renderAllActive();
+        });
+      });
+    }
+
+    function meterRow(label, pct, display, colorVar) {
+      const w = Math.max(0, Math.min(100, pct));
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs mono">
+            <span class="text-[var(--muted-foreground)]">${label}</span>
+            <span class="tabular">${display}</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width:${w}%; background:var(${colorVar})"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMetaPills(obj) {
+      const ev = obj.eval || {};
+      const pills = [
+        `H=${obj.mean_entropy.toFixed(2)}`,
+        `${ev.word_count || 0}w`,
+        `${obj.latency_s}s`,
+        ev.affect_match ? "✓ affect" : "✗ affect",
+        ev.no_raw_echo ? "✓ no-echo" : "✗ raw-echo",
+      ];
+      return pills.map(p => `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">${p}</span>`).join("");
+    }
+
+    function renderAllActive() {
+      renderStrip();
+      const sc = scenarios[activeIdx];
+      if (!sc) return;
+      const f = sc.frame;
+      const colVar = categoryColorVar(sc.category);
+
+      document.getElementById("sc-title").textContent = sc.title;
+      const badge = document.getElementById("sc-badge");
+      badge.textContent = `${f.affect.toUpperCase()} · ${sc.category}`;
+      badge.style.color = `var(${colVar})`;
+      badge.style.background = "var(--background)";
+      badge.style.border = `1px solid var(${colVar})`;
+      document.getElementById("sc-intervention").textContent = sc.intervention;
+
+      // Audio source
+      const src = audioMap[sc.id] || "";
+      if (audioEl.src !== src) {
+        audioEl.pause();
+        audioEl.src = src;
+        audioEl.load();
+      }
+      drawScope();
+
+      // DSP info
+      const dsp = sc.dsp || {};
+      const dspItems = [
+        ["Voice Blend", dsp.voice_blend || "—"],
+        ["Rate", dsp.speed ? `${dsp.speed}×` : "—"],
+        ["Filter", `${dsp.highpass_hz || 0}–${dsp.lowpass_hz || 0} Hz`],
+        ["Drive / Glitch", `d=${dsp.drive ?? 0} · g=${dsp.glitch_slices ?? 0}${dsp.tape_droop ? " · droop" : ""}`],
+      ];
+      document.getElementById("dsp-grid").innerHTML = dspItems.map(([k, v]) => `
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5">
+          <div class="text-xs text-[var(--muted-foreground)]">${k}</div>
+          <div class="mono text-xs font-medium truncate" title="${v}">${v}</div>
+        </div>
+      `).join("");
+
+      // Texts
+      document.getElementById("lora-text").textContent = sc.lora.text;
+      document.getElementById("lora-score").textContent = `score ${Math.round(sc.lora.eval.score * 100)}%`;
+      document.getElementById("lora-meta").innerHTML = renderMetaPills(sc.lora);
+
+      document.getElementById("base-text").textContent = sc.base.text;
+      document.getElementById("base-score").textContent = `score ${Math.round(sc.base.eval.score * 100)}%`;
+      document.getElementById("base-meta").innerHTML = renderMetaPills(sc.base);
+
+      // Raw prompt & meters
+      document.getElementById("raw-prompt").textContent = f.raw_prompt;
+      document.getElementById("meters").innerHTML = [
+        meterRow("CPU Load", f.cpu_pct, `${f.cpu_pct.toFixed(1)}% (${f.d_cpu >= 0 ? "+" : ""}${f.d_cpu.toFixed(1)}%)`, colVar),
+        meterRow("Memory", f.mem_pct, `${f.mem_pct.toFixed(1)}% (swap ${f.swap_pct.toFixed(1)}%)`, "--chart-2"),
+        meterRow("Valence", (f.valence + 1) * 50, `${f.valence >= 0 ? "+" : ""}${f.valence.toFixed(2)}`, f.valence >= 0 ? "--success" : "--error"),
+        meterRow("Arousal", f.arousal * 100, f.arousal.toFixed(2), "--warning"),
+        meterRow("Clarity", f.clarity * 100, f.clarity.toFixed(2), "--chart-1"),
+      ].join("");
+    }
+
+    function drawCharts() {
+      const dpr = window.devicePixelRatio || 1;
+
+      // 1. Loss chart
+      const lc = document.getElementById("loss-chart");
+      const lr = lc.getBoundingClientRect();
+      lc.width = Math.max(1, Math.floor(lr.width * dpr));
+      lc.height = Math.max(1, Math.floor(lr.height * dpr));
+      const lctx = lc.getContext("2d");
+      lctx.clearRect(0, 0, lc.width, lc.height);
+
+      if (training) {
+        document.getElementById("train-summary").textContent = `${training.train_examples} ex · ${training.total_seconds}s on ${training.device}`;
+        const pts = [{ label: "Init", eval: training.initial_eval_loss, train: null }]
+          .concat((training.history || []).map(h => ({ label: `Ep ${h.epoch}`, eval: h.eval_loss, train: h.train_loss })));
+        const pad = { l: 38 * dpr, r: 16 * dpr, t: 18 * dpr, b: 26 * dpr };
+        const W = lc.width - pad.l - pad.r, H = lc.height - pad.t - pad.b;
+        const vals = pts.flatMap(p => [p.eval, p.train]).filter(v => v != null);
+        const yMax = Math.ceil(Math.max(...vals, 1) * 1.05);
+        const yMin = Math.max(0, Math.floor(Math.min(...vals) * 0.85));
+
+        lctx.strokeStyle = cssVar("--border", "#334155");
+        lctx.fillStyle = cssVar("--muted-foreground", "#94a3b8");
+        lctx.font = `${12 * dpr}px ui-monospace, monospace`;
+        for (let i = 0; i <= 3; i++) {
+          const v = yMin + ((yMax - yMin) * i) / 3;
+          const y = pad.t + H - ((v - yMin) / Math.max(yMax - yMin, 0.01)) * H;
+          lctx.beginPath(); lctx.moveTo(pad.l, y); lctx.lineTo(pad.l + W, y); lctx.stroke();
+          lctx.fillText(v.toFixed(1), 4 * dpr, y + 4 * dpr);
+        }
+        // Eval line
+        lctx.strokeStyle = cssVar("--chart-1", "#38bdf8");
+        lctx.lineWidth = 2.5 * dpr;
+        lctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = pad.l + (i / Math.max(pts.length - 1, 1)) * W;
+          const y = pad.t + H - ((p.eval - yMin) / Math.max(yMax - yMin, 0.01)) * H;
+          if (i === 0) lctx.moveTo(x, y); else lctx.lineTo(x, y);
+        });
+        lctx.stroke();
+        pts.forEach((p, i) => {
+          const x = pad.l + (i / Math.max(pts.length - 1, 1)) * W;
+          const y = pad.t + H - ((p.eval - yMin) / Math.max(yMax - yMin, 0.01)) * H;
+          lctx.fillStyle = cssVar("--chart-1", "#38bdf8");
+          lctx.beginPath(); lctx.arc(x, y, 4 * dpr, 0, Math.PI * 2); lctx.fill();
+          lctx.fillStyle = cssVar("--muted-foreground", "#94a3b8");
+          lctx.fillText(p.label, x - 12 * dpr, lc.height - 6 * dpr);
+          lctx.fillStyle = cssVar("--foreground", "#f8fafc");
+          lctx.fillText(p.eval.toFixed(2), x - 14 * dpr, y - 8 * dpr);
+        });
+      }
+
+      // 2. Bar chart: Base vs LoRA score per scenario
+      const bc = document.getElementById("bar-chart");
+      const br = bc.getBoundingClientRect();
+      bc.width = Math.max(1, Math.floor(br.width * dpr));
+      bc.height = Math.max(1, Math.floor(br.height * dpr));
+      const bctx = bc.getContext("2d");
+      bctx.clearRect(0, 0, bc.width, bc.height);
+
+      document.getElementById("bench-summary").textContent = `LoRA ${Math.round((bench.lora_avg_score||0)*100)}% vs Base ${Math.round((bench.base_avg_score||0)*100)}%`;
+      const pad = { l: 34 * dpr, r: 10 * dpr, t: 14 * dpr, b: 28 * dpr };
+      const W = bc.width - pad.l - pad.r, H = bc.height - pad.t - pad.b;
+      bctx.font = `${11 * dpr}px ui-monospace, monospace`;
+      bctx.strokeStyle = cssVar("--border", "#334155");
+      for (const frac of [0, 0.5, 1.0]) {
+        const y = pad.t + H * (1 - frac);
+        bctx.beginPath(); bctx.moveTo(pad.l, y); bctx.lineTo(pad.l + W, y); bctx.stroke();
+        bctx.fillStyle = cssVar("--muted-foreground", "#94a3b8");
+        bctx.fillText(`${Math.round(frac * 100)}%`, 2 * dpr, y + 4 * dpr);
+      }
+      const groupW = W / Math.max(scenarios.length, 1);
+      const barW = Math.max(6 * dpr, groupW * 0.30);
+      scenarios.forEach((sc, i) => {
+        const gx = pad.l + i * groupW + groupW * 0.16;
+        const bhBase = (sc.base.eval.score || 0) * H;
+        const bhLora = (sc.lora.eval.score || 0) * H;
+        bctx.fillStyle = cssVar("--muted-foreground", "#64748b");
+        bctx.fillRect(gx, pad.t + H - bhBase, barW, bhBase);
+        bctx.fillStyle = cssVar(categoryColorVar(sc.category), "#38bdf8");
+        bctx.fillRect(gx + barW + 3 * dpr, pad.t + H - bhLora, barW, bhLora);
+        bctx.fillStyle = cssVar("--muted-foreground", "#94a3b8");
+        bctx.fillText(sc.frame.affect.slice(0, 5), gx, bc.height - 8 * dpr);
+      });
+    }
+
+    renderHeroKpis();
+    renderAllActive();
+    drawCharts();
+    window.addEventListener("resize", () => { drawScope(); drawCharts(); });
+    window.addEventListener("themechange", () => { drawScope(); drawCharts(); });
+  </script>
+</body>
+</html>
