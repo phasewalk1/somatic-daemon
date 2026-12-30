@@ -31,11 +31,16 @@ from somaticd.tts_dsp import SomaticVoice, play_wav_if_available
 
 AFFECT_COLORS = {
     "calm": "cyan",
+    "long_idle": "bright_blue",
+    "cold_boot": "white",
     "flow": "bright_green",
+    "flow_care": "green",
     "relief": "bright_cyan",
     "contact": "bright_magenta",
     "fever": "bright_red",
     "fog": "blue",
+    "overload": "red",
+    "io_stall": "dark_orange",
     "intrusion": "yellow",
     "vertigo": "magenta",
 }
@@ -130,15 +135,16 @@ def run_watch(
     base_model: str = DEFAULT_BASE_MODEL,
     interval_s: float = 4.0,
     speak: bool = False,
+    engine: str = "lain_klatt",
     max_ticks: Optional[int] = None,
 ) -> None:
     console = Console()
     pid = os.getpid()
-    console.print(f"[cyan]Booting somaticd (PID {pid})...[/cyan]")
+    console.print(f"[cyan]Booting somaticd (PID {pid}, engine={engine})...[/cyan]")
 
     sampler = SomaticSampler(register_signals=True)
     brain = SomaticBrain(base_model=base_model, adapter_path=adapter_path)
-    voice = SomaticVoice() if speak else None
+    voice = SomaticVoice(engine=engine) if speak else None  # type: ignore[arg-type]
 
     time.sleep(0.4)
     sampler.sample()  # prime baseline

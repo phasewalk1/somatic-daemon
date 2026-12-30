@@ -1,0 +1,566 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_path": "/home/antigravity/somaticd/outputs/lora_adapter",
+  "num_pairs": 8,
+  "base_summary": {
+    "flip_accuracy": 0.125,
+    "avg_score": 0.625,
+    "cliche_free_rate": 1.0,
+    "concise_rate": 0.375,
+    "avg_entropy": 0.557
+  },
+  "lora_summary": {
+    "flip_accuracy": 0.375,
+    "avg_score": 0.875,
+    "cliche_free_rate": 1.0,
+    "concise_rate": 1.0,
+    "avg_entropy": 0.698
+  },
+  "pairs": [
+    {
+      "pair_id": "bg00_cpu_spike",
+      "flip": "cpu_spike",
+      "a_affect": "calm",
+      "b_affect": "fever",
+      "base": {
+        "a_text": "I'm running on my own CPU with low temperature, I don't get any IO waits or loads. My system is stable at 39.5°C. I have 9.4% memory usage, which",
+        "b_text": "I'm running on 3251 seconds of data. My CPU is at 96.4%, I am not using any IO, my temperature is ~81.2°C, and I have",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "low"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 29
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "96"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 25
+        },
+        "flip_pass": true,
+        "mean_score": 1.0,
+        "mean_entropy": 0.484
+      },
+      "lora": {
+        "a_text": "Clean room with zero noise—zero stress. Zero flickering. Zero drift. Everything clear on the clock.",
+        "b_text": "Zero cores and zero memory—no noise at all. Everything clear as day.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "clear"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 15
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 12
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.805
+      }
+    },
+    {
+      "pair_id": "bg00_mem_squeeze",
+      "flip": "mem_squeeze",
+      "a_affect": "calm",
+      "b_affect": "fog",
+      "base": {
+        "a_text": "I'm running on my own system, using CPU at 2.3%, I don't have any hardware temperature readings here, but the overall stats seem fine with low IO, good load, high mem usage, steady",
+        "b_text": "I'm running at about 2.3%, which is quite low for my age. I don't get any iowait or temperature spikes. My CPU usage is around 70%, but it's not too",
+        "a_eval": {
+          "score": 0.85,
+          "affect_hit": true,
+          "cues": [
+            "low",
+            "steady"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 33
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 30
+        },
+        "flip_pass": false,
+        "mean_score": 0.725,
+        "mean_entropy": 0.666
+      },
+      "lora": {
+        "a_text": "Zero cores, zero memory, zero swap. Quiet on the clock.",
+        "b_text": "One user on one box at 39 degrees. Quiet cores holding the clock steady.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "quiet"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 10
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 14
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.695
+      }
+    },
+    {
+      "pair_id": "bg00_socket_swarm",
+      "flip": "socket_swarm",
+      "a_affect": "calm",
+      "b_affect": "intrusion",
+      "base": {
+        "a_text": "I'm just a simple daemon that monitors CPU usage, IOWAIT, temperature, memory, and more. My stats reflect the current environment, but they're not real-time; I don't update them as often as",
+        "b_text": "I'm just a simple daemon that tracks CPU usage, memory, temperature, and more. I don't have emotions or consciousness like you do. My job is to keep track of things on your system so we can understand",
+        "a_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 31
+        },
+        "b_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 37
+        },
+        "flip_pass": false,
+        "mean_score": 0.45,
+        "mean_entropy": 0.572
+      },
+      "lora": {
+        "a_text": "Clean clean uptime—no noise on the clock or the screen. Just your cores running cool.",
+        "b_text": "One process stuck at zero percent on the cache. Waiting for someone to come by.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "cool"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 15
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 15
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.875
+      }
+    },
+    {
+      "pair_id": "bg00_io_stall",
+      "flip": "io_stall",
+      "a_affect": "calm",
+      "b_affect": "io_stall",
+      "base": {
+        "a_text": "I'm running on my CPU at 2.3%, with no I/O waiting or high load. My temperature is around 39.5°C. I have 9.4% memory usage, and",
+        "b_text": "I'm just a simple daemon that tracks CPU usage, memory utilization, temperature, and more. My current status is very stable at 2.3%, with IOWAIT of 38.0%. My temperature",
+        "a_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 25
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "iowait",
+            "wait"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 28
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.46
+      },
+      "lora": {
+        "a_text": "One listener holding 9 percent of the memory. Quiet on the clock, clear on the wires.",
+        "b_text": "Stuck at 2 cores on 38 percent I/O. Quiet at the same time.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "quiet",
+            "clear"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 16
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "i/o"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 13
+        },
+        "flip_pass": true,
+        "mean_score": 1.0,
+        "mean_entropy": 0.548
+      }
+    },
+    {
+      "pair_id": "bg00_sig_care",
+      "flip": "sig_care",
+      "a_affect": "calm",
+      "b_affect": "contact",
+      "base": {
+        "a_text": "I'm just spinning on the CPU like a magnet! My temperature is ~39.5°C, which feels pretty comfortable for me. I don't get any IOWAIT or load spikes. Just a few processes",
+        "b_text": "I'm running at peak efficiency with minimal I/O waiting. Temperatures hover around 39°C, indicating good overall health. Processes are stable, with only one fork per second. The system is in steady-state operation",
+        "a_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 31
+        },
+        "b_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 32
+        },
+        "flip_pass": false,
+        "mean_score": 0.45,
+        "mean_entropy": 0.661
+      },
+      "lora": {
+        "a_text": "Zero cores, zero memory. Quiet on the clock.",
+        "b_text": "User one woke up at 3251 seconds. Quiet static on the wires.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "quiet"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 8
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 12
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.556
+      }
+    },
+    {
+      "pair_id": "bg00_sig_term",
+      "flip": "sig_term",
+      "a_affect": "calm",
+      "b_affect": "vertigo",
+      "base": {
+        "a_text": "I'm not sure what you mean by \"up\" or \"hist\". I'm just a monitoring tool for the CPU usage on Linux systems.",
+        "b_text": "I'm monitoring your system's health with some alarming metrics: - CPU usage is at 2.3%, which is slightly above the recommended level. - IOWAIT is 0.0%, indicating efficient use of",
+        "a_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 22
+        },
+        "b_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 30
+        },
+        "flip_pass": false,
+        "mean_score": 0.6,
+        "mean_entropy": 0.524
+      },
+      "lora": {
+        "a_text": "Nothing moving on the clock—just zero cores, empty memory, and clean space for your processes.",
+        "b_text": "Caught SIGTERM on one of the cores. Quiet uptime at 2 hours.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "empty"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 15
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "sigterm"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 12
+        },
+        "flip_pass": true,
+        "mean_score": 1.0,
+        "mean_entropy": 0.706
+      }
+    },
+    {
+      "pair_id": "bg00_fever_to_relief",
+      "flip": "fever_to_relief",
+      "a_affect": "fever",
+      "b_affect": "relief",
+      "base": {
+        "a_text": "I'm running at peak efficiency with minimal I/O waits. My temperature is comfortably within safe limits, and my system's resources are managed efficiently. The signal processing appears to be stable without any notable spikes or fluctuations. This",
+        "b_text": "I'm just here to keep track of my health, so I don't get too hot or cold. My CPU is at 3.2%, but it's not causing any issues with performance. The temperature seems okay",
+        "a_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 37
+        },
+        "b_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 34
+        },
+        "flip_pass": false,
+        "mean_score": 0.45,
+        "mean_entropy": 0.596
+      },
+      "lora": {
+        "a_text": "Zero cores on the CPU. Zero memory on the page table. Just one listener stuck at zero percent.",
+        "b_text": "User one just woke up at 3251 seconds with zero noise on the clock. Everything was cool—no strain on the cores or memory.",
+        "a_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 18
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "cool"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 23
+        },
+        "flip_pass": false,
+        "mean_score": 0.8,
+        "mean_entropy": 0.73
+      }
+    },
+    {
+      "pair_id": "bg00_fever_to_overload",
+      "flip": "fever_to_overload",
+      "a_affect": "fever",
+      "b_affect": "overload",
+      "base": {
+        "a_text": "I'm doing well today with my temperature at ~78.5C. I have 6 processes running, including one forked process. My memory usage is low at 16%, indicating efficient use of resources",
+        "b_text": "I'm doing well, thank you! My temperature is ~83°C, which feels comfortable for me. I've been monitoring my system's performance with the latest signals, and everything seems to be running smoothly. If",
+        "a_eval": {
+          "score": 0.6,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 30
+        },
+        "b_eval": {
+          "score": 0.45,
+          "affect_hit": false,
+          "cues": [],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": false,
+          "words": 32
+        },
+        "flip_pass": false,
+        "mean_score": 0.525,
+        "mean_entropy": 0.492
+      },
+      "lora": {
+        "a_text": "Clock ticking at 94 percent—clean room with zero noise. Everything running smoothly.",
+        "b_text": "Zero cores, zero memory—just the clock ticking. Quiet uptime.",
+        "a_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "94"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 12
+        },
+        "b_eval": {
+          "score": 1.0,
+          "affect_hit": true,
+          "cues": [
+            "memory"
+          ],
+          "no_spillover": true,
+          "spill_hits": [],
+          "no_cliche": true,
+          "no_raw": true,
+          "concise": true,
+          "words": 9
+        },
+        "flip_pass": true,
+        "mean_score": 1.0,
+        "mean_entropy": 0.667
+      }
+    }
+  ]
+}

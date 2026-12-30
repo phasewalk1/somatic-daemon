@@ -355,15 +355,21 @@ def run_benchmark(
         lora_eval = score_utterance(lora_gen.text, f.affect)
 
         audio_rel = None
+        audio_files: Dict[str, str] = {}
         dsp_info = None
         audio_dur_s = None
         if voice is not None:
-            wav_name = f"{sc['id']}_lora.wav"
-            wav_path = audio_dir / wav_name
-            wav, sr, prof = voice.synthesize(lora_gen.text, f, out_path=wav_path, enable_dsp=True)
-            audio_rel = f"audio/{wav_name}"
-            dsp_info = prof.to_dict()
-            audio_dur_s = round(len(wav) / sr, 2)
+            for eng in ("lain_klatt", "cyber_neural"):
+                wav_name = f"{sc['id']}_{eng}.wav"
+                wav_path = audio_dir / wav_name
+                wav, sr, prof = voice.synthesize(
+                    lora_gen.text, f, out_path=wav_path, enable_dsp=True, engine=eng  # type: ignore[arg-type]
+                )
+                audio_files[eng] = f"audio/{wav_name}"
+                if eng == "lain_klatt":
+                    audio_rel = audio_files[eng]
+                    dsp_info = prof.to_dict()
+                    audio_dur_s = round(len(wav) / sr, 2)
 
         rec = {
             "id": sc["id"],
@@ -388,6 +394,7 @@ def run_benchmark(
                 "eval": lora_eval,
             },
             "audio_file": audio_rel,
+            "audio_files": audio_files,
             "audio_duration_s": audio_dur_s,
             "dsp": dsp_info,
         }

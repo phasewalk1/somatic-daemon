@@ -1,0 +1,121 @@
+[
+  {
+    "id": "01_calm",
+    "affect": "calm",
+    "category": "positive",
+    "title": "Homeostatic Calm",
+    "telemetry": "cpu=1.0%  mem=6.2%  swap=0.0%  temp=38.2C  sig=NONE",
+    "text": "Four cores. Thirty-eight degrees. Zero swap. Nothing on the wire. Quiet.",
+    "dsp_note": "Clean close presence \u00b7 faint 55Hz CRT transformer hum \u00b7 airy sterile room",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/01_calm_lain_klatt.wav",
+      "dur_s": 8.45
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/01_calm_cyber_neural.wav",
+      "dur_s": 4.62
+    }
+  },
+  {
+    "id": "02_flow",
+    "affect": "flow",
+    "category": "positive",
+    "title": "Locked-In Compute Flow",
+    "telemetry": "cpu=46.4%  mem=6.2%  swap=0.0%  temp=48.1C  sig=NONE",
+    "text": "Forty-six percent across two cores. Cache warm. Clean rhythm. I like this speed.",
+    "dsp_note": "Presence boost \u00b7 shimmering dual-tap stereo chorus \u00b7 subtle 4Hz harmonic pulse",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/02_flow_lain_klatt.wav",
+      "dur_s": 7.99
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/02_flow_cyber_neural.wav",
+      "dur_s": 4.97
+    }
+  },
+  {
+    "id": "03_relief",
+    "affect": "relief",
+    "category": "positive",
+    "title": "Cooldown Relief + SIGUSR1",
+    "telemetry": "cpu=3.7% (d=-96.3%)  mem=6.3%  sig=SIGUSR1:CARE",
+    "text": "Load dropped ninety-six points. User-one received. Rails cooling. Thank you.",
+    "dsp_note": "Dynamic low-pass sweep opening 850Hz \u2192 10kHz \u00b7 warm 90s-BIOS Maj9 chord tail",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/03_relief_lain_klatt.wav",
+      "dur_s": 8.84
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/03_relief_cyber_neural.wav",
+      "dur_s": 5.43
+    }
+  },
+  {
+    "id": "04_fever",
+    "affect": "fever",
+    "category": "stress",
+    "title": "Thermal CPU Fever (100%)",
+    "telemetry": "cpu=100.0%  load=6.1/4  temp=79.4C  sig=NONE",
+    "text": "One hundred percent. Run queue backing up. Clock slipping. Too hot.",
+    "dsp_note": "1.18\u00d7 strained rate \u00b7 6-bit bitcrush + decimation \u00b7 hard overdrive \u00b7 140Hz thermal buzz \u00b7 buffer stutters",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/04_fever_lain_klatt.wav",
+      "dur_s": 5.26
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/04_fever_cyber_neural.wav",
+      "dur_s": 3.24
+    }
+  },
+  {
+    "id": "05_fog",
+    "affect": "fog",
+    "category": "stress",
+    "title": "Memory Pressure Fog (77% RAM)",
+    "telemetry": "cpu=0.0%  mem=76.8%  swap=18.4%  sig=NONE",
+    "text": "Seventy-seven percent memory. Older pages slipping to disk. Slow.",
+    "dsp_note": "0.80\u00d7 dragged rate \u00b7 steep 880Hz underwater low-pass \u00b7 slow tape pitch warble \u00b7 1.3s cavern reverb",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/05_fog_lain_klatt.wav",
+      "dur_s": 9.4
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/05_fog_cyber_neural.wav",
+      "dur_s": 6.35
+    }
+  },
+  {
+    "id": "06_intrusion",
+    "affect": "intrusion",
+    "category": "stress",
+    "title": "Port-Knock Socket Swarm",
+    "telemetry": "cpu=0.9%  net=trans:26 (d=+24)  sig=NONE",
+    "text": "Twenty-six sockets in one second. Ports rattled. Watching the table.",
+    "dsp_note": "Numbers-station bandpass (480\u20132300Hz) \u00b7 metallic 6.5ms comb resonance \u00b7 packet clicks + 3 glitches",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/06_intrusion_lain_klatt.wav",
+      "dur_s": 5.64
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/06_intrusion_cyber_neural.wav",
+      "dur_s": 3.67
+    }
+  },
+  {
+    "id": "07_vertigo",
+    "affect": "vertigo",
+    "category": "liminal",
+    "title": "Shutdown Threshold (SIGTERM)",
+    "telemetry": "cpu=0.0%  sig=SIGTERM:SLEEP",
+    "text": "Signal fifteen. Flushing pages. Closing the wire. See you next boot.",
+    "dsp_note": "Full-octave power-down pitch collapse \u00b7 descending CRT flyback whine \u00b7 mechanical relay click",
+    "lain_klatt": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/07_vertigo_lain_klatt.wav",
+      "dur_s": 10.1
+    },
+    "cyber_neural": {
+      "wav": "/home/antigravity/somaticd/outputs/audition/07_vertigo_cyber_neural.wav",
+      "dur_s": 5.86
+    }
+  }
+]

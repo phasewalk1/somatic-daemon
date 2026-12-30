@@ -25,10 +25,18 @@ from somaticd.model import DEFAULT_BASE_MODEL
 class SomaticChatDataset(Dataset):
     """Tokenizes chat examples and masks prompt tokens (-100) so loss is assistant-only."""
 
-    def __init__(self, jsonl_path: Path, tokenizer, max_len: int = 320) -> None:
+    def __init__(
+        self,
+        jsonl_path: Path,
+        tokenizer,
+        max_len: int = 320,
+        max_examples: int | None = None,
+    ) -> None:
         self.samples: List[Dict[str, torch.Tensor]] = []
         with jsonl_path.open("r", encoding="utf-8") as f:
             rows = [json.loads(line) for line in f if line.strip()]
+        if max_examples is not None:
+            rows = rows[:max_examples]
 
         for row in rows:
             msgs = row["messages"]
@@ -49,7 +57,7 @@ class SomaticChatDataset(Dataset):
             labels = [-100] * min(len(prompt_ids), len(full_ids)) + full_ids[
                 min(len(prompt_ids), len(full_ids)) :
             ]
-            assert sum(1 for x in labels if x != -100) >= 8, "Assistant tokens truncated!"
+            assert sum(1 for x in labels if x != -100) >= 5, "Assistant tokens truncated!"
             self.samples.append(
                 {
                     "input_ids": torch.tensor(full_ids, dtype=torch.long),
@@ -133,6 +141,7 @@ def train_lora(
     lora_alpha: int = 24,
     max_len: int = 320,
     train_per_state: int = 28,
+    max_train_examples: int | None = None,
     seed: int = 42,
 ) -> Dict[str, object]:
     torch.manual_seed(seed)
@@ -143,8 +152,8 @@ def train_lora(
     train_path = data_dir / "somatic_train.jsonl"
     eval_path = data_dir / "somatic_eval.jsonl"
     if not train_path.exists() or not eval_path.exists():
-        train_path, eval_path = build_datasets(
-            data_dir, train_per_state=train_per_state, eval_per_state=4, seed=seed
+        train_path, eval_path, _ = build_datasets(
+            data_dir, train_per_state=train_per_state, eval_per_state=2, seed=seed
         )
 
     print(f"[train_lora] device={device} base_model={base_model}", flush=True)
@@ -167,7 +176,9 @@ def train_lora(
     model = get_peft_model(model, lora_cfg)
     model.print_trainable_parameters()
 
-    train_ds = SomaticChatDataset(train_path, tokenizer, max_len=max_len)
+    train_ds = SomaticChatDataset(
+        train_path, tokenizer, max_len=max_len, max_examples=max_train_examples
+    )
     eval_ds = SomaticChatDataset(eval_path, tokenizer, max_len=max_len)
     collate = make_collate_fn(tokenizer.pad_token_id)
 

@@ -5,26 +5,26 @@
   "lora_r": 12,
   "lora_alpha": 24,
   "train_examples": 88,
-  "eval_examples": 32,
-  "initial_eval_loss": 4.9108,
-  "initial_eval_ppl": 135.75,
-  "final_eval_loss": 3.6959,
-  "final_eval_ppl": 40.28,
-  "total_seconds": 412.9,
+  "eval_examples": 26,
+  "initial_eval_loss": 4.7201,
+  "initial_eval_ppl": 112.18,
+  "final_eval_loss": 3.3736,
+  "final_eval_ppl": 29.18,
+  "total_seconds": 493.1,
   "history": [
     {
       "epoch": 1,
-      "train_loss": 4.0465,
-      "eval_loss": 3.8074,
-      "eval_ppl": 45.03,
-      "elapsed_s": 210.4
+      "train_loss": 3.884,
+      "eval_loss": 3.484,
+      "eval_ppl": 32.59,
+      "elapsed_s": 251.8
     },
     {
       "epoch": 2,
-      "train_loss": 3.1514,
-      "eval_loss": 3.6959,
-      "eval_ppl": 40.28,
-      "elapsed_s": 412.1
+      "train_loss": 2.7568,
+      "eval_loss": 3.3736,
+      "eval_ppl": 29.18,
+      "elapsed_s": 492.2
     }
   ]
 }
