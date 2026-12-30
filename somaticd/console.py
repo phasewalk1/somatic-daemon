@@ -1,9 +1,9 @@
 """Builds a self-contained interactive HTML 'Somatic Nervous System Console'.
 
-Encodes recorded Kokoro ONNX + Somatic DSP clips into compact OGG/Opus data URIs
-(zero external CDN audio fetches; works offline & inside sandboxed HTML viewers)
-and injects them alongside real /proc telemetry, Base vs. LoRA comparisons,
-token-entropy metrics, and training loss curves.
+Encodes recorded Kokoro ONNX + Somatic DSP clips into universal MP3 (audio/mpeg)
+base64 payloads + precomputed PCM waveform envelopes so playback works reliably
+across iOS Safari/WKWebView, Android, macOS, and desktop browsers with zero
+external CDN dependencies.
 """
 
 from __future__ import annotations
@@ -11,19 +11,60 @@ from __future__ import annotations
 import base64
 import io
 import json
+import shutil
+import subprocess
 from pathlib import Path
-from typing import Dict
+from typing import Dict, List, Tuple
 
+import numpy as np
 import soundfile as sf
 
 
-def encode_wav_to_ogg_opus_data_uri(wav_path: Path) -> str:
-    """Read a 24kHz WAV file and encode to compact OGG/Opus base64 data URI."""
+def _compute_waveform_peaks(wav_path: Path, n_bars: int = 120) -> List[float]:
+    """Compute normalized RMS/peak envelope bars (0..1) from the actual WAV signal."""
+    data, _sr = sf.read(str(wav_path), dtype="float32")
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    if len(data) == 0:
+        return [0.05] * n_bars
+    chunks = np.array_split(np.abs(data), n_bars)
+    peaks = [float(np.percentile(c, 92)) if len(c) else 0.0 for c in chunks]
+    m = max(peaks) if peaks else 1.0
+    if m < 1e-6:
+        m = 1.0
+    return [round(min(1.0, p / m), 3) for p in peaks]
+
+
+def encode_wav_to_mp3_base64(wav_path: Path, bitrate: str = "48k") -> Tuple[str, str]:
+    """Return (mime_type, raw_base64) using universal MP3 via ffmpeg (WAV fallback)."""
+    if shutil.which("ffmpeg"):
+        proc = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-i",
+                str(wav_path),
+                "-ac",
+                "1",
+                "-ar",
+                "24000",
+                "-b:a",
+                bitrate,
+                "-f",
+                "mp3",
+                "pipe:1",
+            ],
+            capture_output=True,
+            check=True,
+        )
+        return "audio/mpeg", base64.b64encode(proc.stdout).decode("ascii")
+
+    # Fallback: universal 16kHz PCM16 WAV
     data, sr = sf.read(str(wav_path), dtype="float32")
     buf = io.BytesIO()
-    sf.write(buf, data, sr, format="OGG", subtype="OPUS")
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-    return f"data:audio/ogg;codecs=opus;base64,{b64}"
+    sf.write(buf, data, sr, format="WAV", subtype="PCM_16")
+    return "audio/wav", base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 def build_payload(outputs_dir: Path) -> Dict[str, object]:
@@ -36,13 +77,18 @@ def build_payload(outputs_dir: Path) -> Dict[str, object]:
         else None
     )
 
-    audio_map: Dict[str, str] = {}
+    audio_map: Dict[str, Dict[str, object]] = {}
     for sc in bench.get("scenarios", []):
         rel = sc.get("audio_file")
         if rel:
             wav_path = outputs_dir / rel
             if wav_path.exists():
-                audio_map[sc["id"]] = encode_wav_to_ogg_opus_data_uri(wav_path)
+                mime, b64 = encode_wav_to_mp3_base64(wav_path)
+                audio_map[sc["id"]] = {
+                    "mime": mime,
+                    "b64": b64,
+                    "peaks": _compute_waveform_peaks(wav_path, n_bars=120),
+                }
 
     return {
         "training": training,
@@ -67,4 +113,4 @@ def inject_payload_into_html(template_html_path: Path, outputs_dir: Path, out_ht
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     p = build_payload(root / "outputs")
-    print("Prepared payload with", len(p["audio"]), "OGG/Opus audio clips.")
+    print("Prepared payload with", len(p["audio"]), "universal MP3 audio clips.")

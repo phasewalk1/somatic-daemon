@@ -23,7 +23,7 @@
           </div>
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Ghost in <span class="mono">/proc</span> — Somatic Playback &amp; Experiment Console</h1>
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            Every monologue below was generated from <strong>strictly raw Linux telemetry</strong> (zero affect labels in the prompt) during real OS perturbations &amp; <span class="mono">SIGUSR1</span> care pulses, then voiced through Kokoro ONNX with telemetry-modulated audio DSP.
+            Every monologue below was generated from <strong>raw Linux telemetry + single-channel peripheral receptors</strong> (zero affect labels) during live OS perturbations &amp; <span class="mono">SIGUSR1</span> care pulses, then voiced via Kokoro ONNX with telemetry-modulated audio DSP.
           </p>
         </div>
         <div id="hero-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full sm:w-auto shrink-0"></div>
@@ -43,28 +43,31 @@
       <div id="scenario-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
     </section>
 
-    <!-- Active Scenario Detail: Audio + Oscilloscope + Telemetry -->
+    <!-- Active Scenario Detail: Audio + Waveform + Telemetry -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left: Voice Player + Oscilloscope + Base vs LoRA -->
       <div class="lg:col-span-7 space-y-4 min-w-0">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 id="sc-title" class="text-base font-semibold"></h3>
                 <span id="sc-badge" class="mono text-xs px-2 py-0.5 rounded font-medium"></span>
               </div>
               <p id="sc-intervention" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
             </div>
-            <button id="play-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
+            <button id="play-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
               ▶ Play Daemon Voice
             </button>
           </div>
 
-          <!-- Live Waveform / Oscilloscope Canvas -->
-          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 space-y-2">
-            <canvas id="scope" class="w-full h-24 block"></canvas>
-            <audio id="audio-el" controls class="w-full h-8"></audio>
+          <!-- Real PCM Waveform Envelope + Native Universal MP3 Player -->
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-2">
+            <canvas id="scope" class="w-full h-24 block cursor-pointer"></canvas>
+            <audio id="audio-el" controls playsinline preload="auto" class="w-full h-9"></audio>
+            <div id="audio-status" class="mono text-xs text-[var(--muted-foreground)] flex items-center justify-between">
+              <span>Tap Play (check iOS silent switch if muted)</span>
+              <span id="time-readout" class="tabular">0:00 / 0:00</span>
+            </div>
           </div>
 
           <!-- DSP Parameters -->
@@ -139,12 +142,13 @@
     const scenarios = bench.scenarios || [];
     let activeIdx = 0;
 
-    // WebAudio live analyser for real oscilloscope
-    let audioCtx = null;
-    let analyser = null;
-    let sourceNode = null;
+    // Cache Blob URLs (works reliably on iOS WKWebView & Safari without data-URI glitches)
+    const blobUrlCache = {};
     let rafId = null;
     const audioEl = document.getElementById("audio-el");
+    const playBtn = document.getElementById("play-btn");
+    const statusEl = document.querySelector("#audio-status span:first-child");
+    const timeEl = document.getElementById("time-readout");
     const scopeCanvas = document.getElementById("scope");
 
     function cssVar(name, fallback) {
@@ -158,19 +162,31 @@
       return "--warning";
     }
 
-    function ensureAudioGraph() {
-      if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 1024;
-      sourceNode = audioCtx.createMediaElementSource(audioEl);
-      sourceNode.connect(analyser);
-      analyser.connect(audioCtx.destination);
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function drawScope() {
+    function getAudioUrl(id) {
+      if (blobUrlCache[id]) return blobUrlCache[id];
+      const entry = audioMap[id];
+      if (!entry || !entry.b64) return "";
+      try {
+        const bin = atob(entry.b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: entry.mime || "audio/mpeg" });
+        const url = URL.createObjectURL(blob);
+        blobUrlCache[id] = url;
+        return url;
+      } catch (e) {
+        return `data:${entry.mime || "audio/mpeg"};base64,${entry.b64}`;
+      }
+    }
+
+    function drawWaveform() {
       const dpr = window.devicePixelRatio || 1;
       const rect = scopeCanvas.getBoundingClientRect();
       if (scopeCanvas.width !== Math.floor(rect.width * dpr) || scopeCanvas.height !== Math.floor(rect.height * dpr)) {
@@ -181,7 +197,13 @@
       const W = scopeCanvas.width, H = scopeCanvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      // Subtle center reticle
+      const sc = scenarios[activeIdx];
+      const entry = sc ? audioMap[sc.id] : null;
+      const peaks = (entry && entry.peaks && entry.peaks.length) ? entry.peaks : Array.from({ length: 80 }, () => 0.25);
+      const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : (sc ? sc.audio_duration_s || 1 : 1);
+      const progress = Math.max(0, Math.min(1, (audioEl.currentTime || 0) / dur));
+
+      // Center line
       ctx.strokeStyle = cssVar("--border", "#334155");
       ctx.lineWidth = dpr;
       ctx.beginPath();
@@ -189,51 +211,86 @@
       ctx.lineTo(W, H / 2);
       ctx.stroke();
 
-      const sc = scenarios[activeIdx];
-      const strokeColor = sc ? cssVar(categoryColorVar(sc.category), "#38bdf8") : cssVar("--primary", "#38bdf8");
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2 * dpr;
-      ctx.beginPath();
+      const activeCol = sc ? cssVar(categoryColorVar(sc.category), "#38bdf8") : cssVar("--primary", "#38bdf8");
+      const dimCol = cssVar("--muted-foreground", "#64748b");
+      const n = peaks.length;
+      const step = W / n;
+      const barW = Math.max(1.5 * dpr, step * 0.62);
+      const pulse = !audioEl.paused ? (1.0 + 0.08 * Math.sin(performance.now() * 0.018)) : 1.0;
 
-      if (analyser && !audioEl.paused) {
-        const buf = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(buf);
-        const slice = W / buf.length;
-        for (let i = 0; i < buf.length; i++) {
-          const y = ((buf[i] - 128) / 128) * (H * 0.42) + H / 2;
-          if (i === 0) ctx.moveTo(0, y);
-          else ctx.lineTo(i * slice, y);
-        }
+      for (let i = 0; i < n; i++) {
+        const frac = i / n;
+        const played = frac <= progress;
+        const h = Math.max(4 * dpr, peaks[i] * H * 0.82 * (played && !audioEl.paused ? pulse : 1.0));
+        const x = i * step + (step - barW) / 2;
+        const y = (H - h) / 2;
+        ctx.fillStyle = played ? activeCol : dimCol;
+        ctx.globalAlpha = played ? 0.95 : 0.35;
+        ctx.fillRect(x, y, barW, h);
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Playhead line
+      if (progress > 0) {
+        const px = progress * W;
+        ctx.strokeStyle = activeCol;
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(px, 4 * dpr);
+        ctx.lineTo(px, H - 4 * dpr);
         ctx.stroke();
-        rafId = requestAnimationFrame(drawScope);
+      }
+
+      timeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(dur)}`;
+      if (!audioEl.paused) {
+        rafId = requestAnimationFrame(drawWaveform);
+      }
+    }
+
+    // Tap waveform to seek!
+    scopeCanvas.addEventListener("click", (e) => {
+      const rect = scopeCanvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+      if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = frac * audioEl.duration;
+        drawWaveform();
+      }
+    });
+
+    function syncPlayUi() {
+      if (audioEl.paused) {
+        playBtn.textContent = "▶ Play Daemon Voice";
+        statusEl.textContent = "Ready · tap Play or scrub waveform";
       } else {
-        // Resting somatic pulse wave driven by arousal/clarity
-        const f = sc ? sc.frame : { arousal: 0.2, clarity: 0.9 };
-        const freq = 2.0 + (f.arousal || 0.2) * 8.0;
-        const amp = (0.08 + (f.arousal || 0.2) * 0.22) * H;
-        for (let x = 0; x < W; x += 2) {
-          const t = (x / W) * Math.PI * 2 * freq;
-          const env = Math.sin((x / W) * Math.PI);
-          const y = H / 2 + Math.sin(t) * amp * env;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
+        playBtn.textContent = "⏸ Pause Voice";
+        statusEl.textContent = "Speaking through somatic DSP...";
       }
     }
 
     audioEl.addEventListener("play", () => {
-      ensureAudioGraph();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      syncPlayUi();
       cancelAnimationFrame(rafId);
-      drawScope();
+      drawWaveform();
     });
-    audioEl.addEventListener("pause", () => { cancelAnimationFrame(rafId); drawScope(); });
-    audioEl.addEventListener("ended", () => { cancelAnimationFrame(rafId); drawScope(); });
+    audioEl.addEventListener("pause", () => { syncPlayUi(); cancelAnimationFrame(rafId); drawWaveform(); });
+    audioEl.addEventListener("ended", () => { syncPlayUi(); cancelAnimationFrame(rafId); drawWaveform(); });
+    audioEl.addEventListener("loadedmetadata", () => drawWaveform());
+    audioEl.addEventListener("timeupdate", () => drawWaveform());
+    audioEl.addEventListener("error", () => {
+      statusEl.textContent = "Audio error — try toggling silent mode or tapping native player";
+    });
 
-    document.getElementById("play-btn").addEventListener("click", () => {
-      if (audioEl.paused) audioEl.play().catch(() => {});
-      else audioEl.pause();
+    playBtn.addEventListener("click", () => {
+      if (audioEl.paused) {
+        const p = audioEl.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(err => {
+            statusEl.textContent = `Tap native ▶ control below (${err.name || "blocked"})`;
+          });
+        }
+      } else {
+        audioEl.pause();
+      }
     });
 
     function renderHeroKpis() {
@@ -260,7 +317,7 @@
         const dotCol = `var(${categoryColorVar(sc.category)})`;
         const borderCls = isSel ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]";
         return `
-          <button data-idx="${idx}" class="text-left rounded-xl border p-2.5 transition cursor-pointer ${borderCls}">
+          <button data-idx="${idx}" type="button" class="text-left rounded-xl border p-2.5 transition cursor-pointer ${borderCls}">
             <div class="flex items-center justify-between gap-1.5">
               <span class="mono text-xs font-semibold uppercase" style="color:${dotCol}">${sc.frame.affect}</span>
               <span class="mono text-xs text-[var(--muted-foreground)] tabular">${sc.audio_duration_s ? sc.audio_duration_s + "s" : ""}</span>
@@ -320,16 +377,13 @@
       badge.style.border = `1px solid var(${colVar})`;
       document.getElementById("sc-intervention").textContent = sc.intervention;
 
-      // Audio source
-      const src = audioMap[sc.id] || "";
-      if (audioEl.src !== src) {
-        audioEl.pause();
-        audioEl.src = src;
-        audioEl.load();
-      }
-      drawScope();
+      const url = getAudioUrl(sc.id);
+      audioEl.pause();
+      audioEl.src = url;
+      audioEl.load();
+      syncPlayUi();
+      drawWaveform();
 
-      // DSP info
       const dsp = sc.dsp || {};
       const dspItems = [
         ["Voice Blend", dsp.voice_blend || "—"],
@@ -344,7 +398,6 @@
         </div>
       `).join("");
 
-      // Texts
       document.getElementById("lora-text").textContent = sc.lora.text;
       document.getElementById("lora-score").textContent = `score ${Math.round(sc.lora.eval.score * 100)}%`;
       document.getElementById("lora-meta").innerHTML = renderMetaPills(sc.lora);
@@ -353,7 +406,6 @@
       document.getElementById("base-score").textContent = `score ${Math.round(sc.base.eval.score * 100)}%`;
       document.getElementById("base-meta").innerHTML = renderMetaPills(sc.base);
 
-      // Raw prompt & meters
       document.getElementById("raw-prompt").textContent = f.raw_prompt;
       document.getElementById("meters").innerHTML = [
         meterRow("CPU Load", f.cpu_pct, `${f.cpu_pct.toFixed(1)}% (${f.d_cpu >= 0 ? "+" : ""}${f.d_cpu.toFixed(1)}%)`, colVar),
@@ -367,7 +419,6 @@
     function drawCharts() {
       const dpr = window.devicePixelRatio || 1;
 
-      // 1. Loss chart
       const lc = document.getElementById("loss-chart");
       const lr = lc.getBoundingClientRect();
       lc.width = Math.max(1, Math.floor(lr.width * dpr));
@@ -394,7 +445,6 @@
           lctx.beginPath(); lctx.moveTo(pad.l, y); lctx.lineTo(pad.l + W, y); lctx.stroke();
           lctx.fillText(v.toFixed(1), 4 * dpr, y + 4 * dpr);
         }
-        // Eval line
         lctx.strokeStyle = cssVar("--chart-1", "#38bdf8");
         lctx.lineWidth = 2.5 * dpr;
         lctx.beginPath();
@@ -416,7 +466,6 @@
         });
       }
 
-      // 2. Bar chart: Base vs LoRA score per scenario
       const bc = document.getElementById("bar-chart");
       const br = bc.getBoundingClientRect();
       bc.width = Math.max(1, Math.floor(br.width * dpr));
@@ -427,7 +476,7 @@
       document.getElementById("bench-summary").textContent = `LoRA ${Math.round((bench.lora_avg_score||0)*100)}% vs Base ${Math.round((bench.base_avg_score||0)*100)}%`;
       const pad = { l: 34 * dpr, r: 10 * dpr, t: 14 * dpr, b: 28 * dpr };
       const W = bc.width - pad.l - pad.r, H = bc.height - pad.t - pad.b;
-      bctx.font = `${11 * dpr}px ui-monospace, monospace`;
+      bctx.font = `${12 * dpr}px ui-monospace, monospace`;
       bctx.strokeStyle = cssVar("--border", "#334155");
       for (const frac of [0, 0.5, 1.0]) {
         const y = pad.t + H * (1 - frac);
@@ -453,8 +502,8 @@
     renderHeroKpis();
     renderAllActive();
     drawCharts();
-    window.addEventListener("resize", () => { drawScope(); drawCharts(); });
-    window.addEventListener("themechange", () => { drawScope(); drawCharts(); });
+    window.addEventListener("resize", () => { drawWaveform(); drawCharts(); });
+    window.addEventListener("themechange", () => { drawWaveform(); drawCharts(); });
   </script>
 </body>
 </html>
